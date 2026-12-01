@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Beauty Cosmetics - Glow your beauty{% endblock %}
+
+{% block content %}
+
+<!-- ===================== TRANG BÌA ===================== -->
+<section class="hero-section">
+    <span class="sparkle sp-1">✦</span><span class="sparkle sp-2">✧</span><span class="sparkle sp-3">✦</span>
+    <span class="sparkle sp-4">✧</span><span class="sparkle sp-5">✦</span>
+    <span class="petal pt-1"></span><span class="petal pt-2"></span><span class="petal pt-3"></span>
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge">🎀 Beauty Cosmetics · Glow your beauty</span>
+                <h1 class="hero-title">Tỏa sáng<br>vẻ đẹp <span class="accent">của riêng bạn</span></h1>
+                <p class="hero-subtitle">Chăm sóc da, trang điểm, chăm sóc tóc, nước hoa &amp; dụng cụ làm đẹp — đủ mọi nhu cầu làm đẹp của nàng. Hàng chính hãng, giá tốt, giao nhanh tận tay.</p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('product.list_products') }}" class="btn btn-brand btn-lg-pill">Mua ngay ✨</a>
+                    <a href="{{ url_for('voucher.list_vouchers') }}" class="btn btn-soft btn-lg-pill">🎟️ Xem mã giảm giá</a>
+                </div>
+                <div class="hero-stats">
+                    <div><strong>{{ total_products }}+</strong><span>Sản phẩm</span></div>
+                    <div><strong>6</strong><span>Danh mục</span></div>
+                    <div><strong>100%</strong><span>Chính hãng</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="hero-glow"></div>
+                    <div class="hero-ring">
+                        <img class="hero-logo" src="{{ url_for('static', filename='images/logo.jpg') }}" alt="Beauty Cosmetics - Glow your beauty">
+                    </div>
+                    {% for p in hero_products %}
+                    <a class="float-card fc-{{ loop.index }}" href="{{ url_for('product.detail', slug=p.slug) }}">
+                        <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                        <span class="fc-text"><span class="fc-name">{{ p.name }}</span><b class="fc-price">{{ p.final_price | vnd }}</b></span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="perk-strip">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4"><div class="perk"><div class="perk-icon">🚚</div><div><strong>Giao hàng nhanh</strong><span>Nhận hàng trong ngày tại nội thành</span></div></div></div>
+            <div class="col-md-4"><div class="perk"><div class="perk-icon">🛡️</div><div><strong>Chính hãng, rõ nguồn gốc</strong><span>Hạn dùng được kiểm soát theo từng lô</span></div></div></div>
+            <div class="col-md-4"><div class="perk"><div class="perk-icon">💸</div><div><strong>Giá tốt mỗi ngày</strong><span>Nhiều voucher giảm giá cho đơn hàng</span></div></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== DANH MỤC ===================== -->
+<section class="container py-5">
+    <span class="section-eyebrow">Khám phá</span>
+    <h3 class="section-title text-center">Danh Mục Nổi Bật</h3>
+    <div class="row justify-content-center g-3 g-lg-4 mt-2">
+        {% for cat, items in featured_groups %}
+        <div class="col-6 col-md-4 col-lg-2">
+            <a href="{{ url_for('product.list_products', **{'danh-muc': cat.slug}) }}" class="category-card cat-tone-{{ loop.index }}">
+                <span class="category-photo">
+                    {% if items %}<img src="{{ items[0].image_url }}" alt="{{ cat.name }}" loading="lazy">{% else %}<span class="category-icon">{{ cat.icon or "💄" }}</span>{% endif %}
+                    <span class="category-emoji">{{ cat.icon or "💄" }}</span>
+                </span>
+                <span class="category-name">{{ cat.name }}</span>
+            </a>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">Chưa có danh mục nào. Vào trang quản trị để thêm.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ===================== SẢN PHẨM NỔI BẬT ===================== -->
+<section class="container-fluid bg-soft py-5 featured-section">
+    <div class="container">
+        <span class="section-eyebrow">Được yêu thích nhất</span>
+        <h3 class="section-title text-center">Danh Sách Sản Phẩm Nổi Bật</h3>
+
+        <div class="featured-tabs" id="featuredTabs" role="tablist">
+            <button type="button" class="ftab active" data-cat="all">✨ Tất cả</button>
+            {% for cat, items in featured_groups %}{% if items %}
+            <button type="button" class="ftab" data-cat="{{ cat.slug }}">{{ cat.icon or "💄" }} {{ cat.name }}</button>
+            {% endif %}{% endfor %}
+        </div>
+
+        <div class="row g-3 g-lg-4 mt-1" id="featuredGrid">
+            {% for cat, items in featured_groups %}
+            {% for p in items %}
+            <div class="col-6 col-md-4 col-lg-3 featured-item" data-cat="{{ cat.slug }}" data-top="{{ 1 if loop.index <= 2 else 0 }}">
+                {% include "partials/_product_card.html" %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-muted text-center">Chưa có sản phẩm nào. Chạy <code>python seed.py</code> để có dữ liệu mẫu.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{{ url_for('product.list_products') }}" class="btn btn-outline-brand btn-lg-pill">Xem tất cả sản phẩm →</a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="voucher-box">
+        <span class="voucher-eyebrow">🎟️ Khuyến mãi có hạn</span>
+        <h4 class="text-center fw-bold">Sưu Tầm Mã Giảm Giá</h4>
+        <p class="text-center text-muted small">Số lượng có hạn, nhanh tay lưu mã liền kẻo lỡ khi thanh toán ở trang checkout</p>
+        <div class="row g-3 mt-2">
+            {% for v in vouchers %}
+            <div class="col-md-4">
+                <div class="voucher-card">
+                    <strong>
+                        {% if v.discount_type == 'percent' %}
+                        Giảm {{ v.discount_value }}%{% if v.max_discount_amount %} (tối đa {{ v.max_discount_amount | vnd }}){% endif %}
+                        {% else %}
+                        Giảm {{ v.discount_value | vnd }}
+                        {% endif %}
+                        {% if v.min_order_amount %} cho đơn từ {{ v.min_order_amount | vnd }}{% endif %}
+                    </strong>
+                    <p class="small text-muted mb-2">Mã: <strong>{{ v.code }}</strong></p>
+                    {% if v.days_left is not none %}
+                        {% if v.days_left <= 3 %}
+                        <span class="expiry-badge urgent">⏳ Còn {{ v.days_left }} ngày</span>
+                        {% else %}
+                        <span class="expiry-badge normal">Còn {{ v.days_left }} ngày</span>
+                        {% endif %}
+                    {% endif %}
+                    <div class="mt-2">
+                    {% if v.code in used_codes %}
+                        <span class="used-badge">Bạn đã dùng mã này</span>
+                    {% elif current_user.is_authenticated %}
+                        {% if v.id in saved_ids %}
+                        <button class="btn btn-sm btn-brand w-100" disabled>Đã lưu</button>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('voucher.save_voucher', voucher_id=v.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-brand w-100">Lưu mã</button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-brand w-100">Đăng nhập để lưu</a>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center">Hiện chưa có mã giảm giá nào.</p>
+            {% endfor %}
+        </div>
+        {% if vouchers %}
+        <div class="text-center mt-3">
+            <a href="{{ url_for('voucher.list_vouchers') }}" class="small">Xem tất cả mã giảm giá &rarr;</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    var tabs = document.querySelectorAll('#featuredTabs .ftab');
+    var items = document.querySelectorAll('#featuredGrid .featured-item');
+    function apply(cat) {
+        items.forEach(function (el) {
+            var show = cat === 'all' ? el.dataset.top === '1' : el.dataset.cat === cat;
+            el.style.display = show ? '' : 'none';
+        });
+    }
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+            tabs.forEach(function (x) { x.classList.remove('active'); });
+            t.classList.add('active');
+            apply(t.dataset.cat);
+        });
+    });
+    apply('all');
+})();
+</script>
+{% endblock %}
